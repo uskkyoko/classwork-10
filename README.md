@@ -1,50 +1,64 @@
-# Welcome to your Expo app 👋
+# SensorHub — Group 3: Native Device APIs
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+SDT 210 Declarative Frontend Programming — Project 10
 
-## Get started
+## Team Roles
 
-1. Install dependencies
+| Role | Responsibility |
+|------|---------------|
+| Setup & Scaffold | Project init, `App.tsx`, `src/types.ts`, navigation |
+| Feature: Camera | `CameraScreen.tsx`, permission flow, capture logic |
+| Feature: Location + Sensors | `LocationScreen.tsx`, `SensorsScreen.tsx`, live data |
+| Polish & Presentation | `HapticButton`, `SensorBar`, demo prep, README |
 
-   ```bash
-   npm install
-   ```
+## Device APIs Demonstrated
 
-2. Start the app
+| API | Package | Screen |
+|-----|---------|--------|
+| Camera (live preview + capture) | `expo-camera` | Camera tab |
+| GPS / real-time location | `expo-location` | Location tab |
+| Accelerometer | `expo-sensors` | Sensors tab |
+| Gyroscope | `expo-sensors` | Sensors tab |
+| Haptic feedback (5 types) | `expo-haptics` | Every button |
+| Platform detection | `react-native` `Platform` | Camera screen info bar |
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+cd my-app
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scan the QR code with **Expo Go** on your phone, or press:
+- `a` — Android emulator
+- `i` — iOS simulator
 
-## Learn more
+## Architecture
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+App.tsx                      # Entry point — NavigationContainer + BottomTabNavigator
+src/
+  types.ts                   # Shared TypeScript interfaces (Vector3, LocationFix, …)
+  screens/
+    CameraScreen.tsx          # expo-camera: live preview, flip, capture
+    LocationScreen.tsx        # expo-location: one-shot + watchPositionAsync
+    SensorsScreen.tsx         # expo-sensors: Accelerometer + Gyroscope, tilt ball
+  components/
+    HapticButton.tsx          # Reusable button — always fires haptic on press
+    SensorBar.tsx             # Animated axis bar for sensor visualization
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Key patterns
 
-## Join the community
+**Shared logic / pure React** — all sensor hooks use `useEffect` for subscriptions with
+`return () => sub.remove()` cleanup. No platform-specific code in hooks.
 
-Join our community of developers creating universal apps.
+**HapticButton** wraps every interactive element so the app meets the "haptics on every
+button" requirement without repeating the `Haptics.*` call at each call site.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**Platform.select** in `CameraScreen` dynamically changes button labels per OS —
+demonstrates the `Platform` API.
+
+**watchPositionAsync vs getCurrentPositionAsync** — Location tab shows both patterns
+side by side so the difference is immediately visible during the demo.
